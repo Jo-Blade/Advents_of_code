@@ -1,0 +1,34 @@
+(executable
+ (public_name aoc26_day1)
+ (name day1)
+ (libraries aoc26))
+
+(executable
+ (public_name aoc26_day2)
+ (name day2)
+ (libraries aoc26))
+
+(executable
+ (public_name aoc26_day3)
+ (name day3)
+ (libraries aoc26))
+
+(executable
+ (public_name aoc26_day4)
+ (name day4)
+ (libraries aoc26))
+
+(executable
+ (public_name aoc26_day5)
+ (name day5)
+ (libraries aoc26))
+
+(executable
+ (public_name aoc26_day6)
+ (name day6)
+ (libraries aoc26))
+
+(executable
+ (public_name aoc26_day7)
+ (name day7)
+ (libraries aoc26))
