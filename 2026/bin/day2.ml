@@ -22,9 +22,16 @@ let rec moves = function
   | [ _ ] | [] -> []
   | a :: b :: t -> (a, b) :: moves (b :: t)
 
-let l_moves = moves @@ (0 :: List.of_seq (run_on_argv1 p))
+let program = 0 :: List.of_seq (run_on_argv1 p)
+
+let compute s prog =
+  List.map (fun (a, b) -> av6 a b) @@ moves prog
+  |> List.fold_left ( + ) 0
+  |> Printf.printf "solution %s = %d\n" s
+
+let () = compute "part1" program
 
 let () =
-  List.map (fun (a, b) -> av6 a b) l_moves
-  |> List.fold_left ( + ) 0
-  |> Printf.printf "solution part1 = %d\n"
+  compute "part2"
+    (List.map (function 0 -> 6 | n -> n) program
+    |> List.sort (fun x y -> -Int.compare x y))
