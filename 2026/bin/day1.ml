@@ -20,7 +20,9 @@ let compute n = function
   | _ -> failwith "pas assez d'élements"
 
 (** Multiplier les 3 nombres les plus fréquents *)
-let () = compute "part1" @@ List.sort (fun (_, a) (_, b) -> -Int.compare a b) listfreqs
+let () =
+  compute "part1" @@ List.sort (fun (_, a) (_, b) -> -Int.compare a b) listfreqs
 
 (** Multiplier les 3 nombres les moins fréquents *)
-let () = compute "part2" @@ List.sort (fun (_, a) (_, b) -> Int.compare a b) listfreqs
+let () =
+  compute "part2" @@ List.sort (fun (_, a) (_, b) -> Int.compare a b) listfreqs
