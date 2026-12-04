@@ -7,13 +7,13 @@ module Colors = struct
   (* inutile au final *)
   let _equal c1 c2 = if c1 = WildCard || c2 = WildCard then true else c1 = c2
 
-  (** true si une liste de couleurs contient uniquement une seule couleur (en
+  (** true si une séquence de couleurs contient uniquement une seule couleur (en
       prenant en compte les wildcards) *)
-  let rec is_monochrome = function
-    | [] | [ _ ] -> true
-    | WildCard :: t -> is_monochrome t
-    | c1 :: WildCard :: t -> is_monochrome (c1 :: t)
-    | c1 :: c2 :: t -> c1 = c2 && is_monochrome (c2 :: t)
+  let is_monochrome l =
+    Seq.filter (function WildCard -> false | _ -> true) l |> fun seq ->
+    match Seq.uncons seq with
+    | Some (h, t) -> Seq.for_all (fun x -> x = h) t
+    | None -> true
 
   let of_char = function
     | 'r' -> Some Red
@@ -28,30 +28,31 @@ end
 
 let p = repeat @@ (repeat (map_next Colors.of_char) +<- char '\n')
 
-(** Renvoie n listes, la n-ième liste l_n contient tous les (i mod n) éléments
-    de la liste d'origine *)
-let partition_mod n l =
-  let arr = Array.make n [] in
-  List.iteri
-    (fun i x ->
-      let k = i mod n in
-      arr.(k) <- x :: arr.(k))
-    l;
-  List.init n (fun i -> List.rev arr.(i))
+(** Renvoie n séquences, la n-ième séquence s_n contient tous les (i mod n)
+    éléments de la séquence d'origine. *)
+let partition_mod n seq =
+  if n <= 0 then invalid_arg "partition_mod";
+  Seq.init n (fun k ->
+      let rec filter i seq () =
+        match seq () with
+        | Seq.Nil -> Seq.Nil
+        | Seq.Cons (x, tail) ->
+            if i mod n = k then Seq.Cons (x, filter (i + 1) tail)
+            else filter (i + 1) tail ()
+      in
+      filter 0 seq)
 
 (** Teste si la liste de couleurs en paramètre est k périodique *)
 let k_periodicity k l =
   let classes = partition_mod k l in
-  List.fold_left ( && ) true @@ List.map Colors.is_monochrome classes
+  Seq.for_all Colors.is_monochrome classes
 
-(** Astuce trouvée sur internet: Si seq est périodique, alors son suffixe est
-    aussi un préfixe. Donc on peut calculer la longueur de cette période à
-    partir du résultat du LPS de l'algorithme de recherche KMP *)
+(** Renvoie la longueur de la plus petite période d'un barcode *)
 let periodicity (barcode : Colors.t Seq.t) =
-  let l = List.of_seq barcode in
+  (* let l = List.of_seq barcode in *)
   let all_tests =
     (* Décalage d'indice car on doit commencer à k = 1 *)
-    Seq.init (List.length l) (fun k -> k_periodicity (k + 1) l)
+    Seq.init (Seq.length barcode) (fun k -> k_periodicity (k + 1) barcode)
   in
   1 + (Option.get @@ Seq.find_index (fun x -> x) all_tests)
 
