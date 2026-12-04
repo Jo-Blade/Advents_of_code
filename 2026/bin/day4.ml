@@ -4,7 +4,16 @@ open Aoc26.Parsers
 module Colors = struct
   type t = Red | Orange | Yellow | Green | Blue | Violet | WildCard
 
-  let equal c1 c2 = if c1 = WildCard || c2 = WildCard then true else c1 = c2
+  (* inutile au final *)
+  let _equal c1 c2 = if c1 = WildCard || c2 = WildCard then true else c1 = c2
+
+  (** true si une liste de couleurs contient uniquement une seule couleur (en
+      prenant en compte les wildcards) *)
+  let rec is_monochrome = function
+    | [] | [ _ ] -> true
+    | WildCard :: t -> is_monochrome t
+    | c1 :: WildCard :: t -> is_monochrome (c1 :: t)
+    | c1 :: c2 :: t -> c1 = c2 && is_monochrome (c2 :: t)
 
   let of_char = function
     | 'r' -> Some Red
@@ -19,23 +28,32 @@ end
 
 let p = repeat @@ (repeat (map_next Colors.of_char) +<- char '\n')
 
-module KMPColors = Aoc26.Kmp.Make (Colors)
-(** Pouvoir calculer le "longest prefix which is also a suffix" sur des suites
-    de couleurs *)
+(** Renvoie n listes, la n-ième liste l_n contient tous les (i mod n) éléments
+    de la liste d'origine *)
+let partition_mod n l =
+  let arr = Array.make n [] in
+  List.iteri
+    (fun i x ->
+      let k = i mod n in
+      arr.(k) <- x :: arr.(k))
+    l;
+  List.init n (fun i -> List.rev arr.(i))
+
+(** Teste si la liste de couleurs en paramètre est k périodique *)
+let k_periodicity k l =
+  let classes = partition_mod k l in
+  List.fold_left ( && ) true @@ List.map Colors.is_monochrome classes
 
 (** Astuce trouvée sur internet: Si seq est périodique, alors son suffixe est
     aussi un préfixe. Donc on peut calculer la longueur de cette période à
     partir du résultat du LPS de l'algorithme de recherche KMP *)
-let periodicity (seq : Colors.t Seq.t) =
-  let arr = Iarray.of_seq seq in
-  let n = Iarray.length arr in
-  let lps =
-    List.fold_left max 0 @@ List.init n (KMPColors.lps n (Iarray.get arr))
+let periodicity (barcode : Colors.t Seq.t) =
+  let l = List.of_seq barcode in
+  let all_tests =
+    (* Décalage d'indice car on doit commencer à k = 1 *)
+    Seq.init (List.length l) (fun k -> k_periodicity (k + 1) l)
   in
-  n - lps
-
-let () =
-  Seq.map periodicity (run_on_argv1 p) |> Seq.iter (Printf.printf "debug: %d\n")
+  1 + (Option.get @@ Seq.find_index (fun x -> x) all_tests)
 
 let () =
   Printf.printf "solution part1 = %d\n"
