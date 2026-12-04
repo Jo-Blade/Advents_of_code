@@ -55,6 +55,11 @@ let periodicity (barcode : Colors.t Seq.t) =
   in
   1 + (Option.get @@ Seq.find_index (fun x -> x) all_tests)
 
+let barcodes = run_on_argv1 p
+
 let () =
   Printf.printf "solution part1 = %d\n"
-    (Seq.map periodicity (run_on_argv1 p) |> Seq.fold_left ( + ) 0)
+    (Seq.map periodicity barcodes |> Seq.fold_left ( + ) 0)
+
+let () =
+  Printf.printf "solution part2 = %d\n" @@ periodicity (Seq.concat barcodes)
