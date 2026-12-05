@@ -52,7 +52,7 @@ let press (btn : Parsing.btn) value =
   | Bksp -> value / 10
 
 (** Compute all reachable numbers after n button press *)
-let reachables (l : Parsing.btn list) n =
+let reachables_p1 (l : Parsing.btn list) n =
   let rec aux value = function
     | 0 -> []
     | n ->
@@ -62,8 +62,24 @@ let reachables (l : Parsing.btn list) n =
   in
   List.sort_uniq Int.compare (0 :: aux 0 n)
 
+(** Compute all reachable numbers after any number of button press *)
+let reachables_p2 (l : Parsing.btn list) =
+  let module IntSet = Set.Make (Int) in
+  let rec aux value (set : IntSet.t) =
+    if value > 9999 then set
+    else
+      let set' = IntSet.add value set in
+      if set = set' then set
+      else
+        List.map (fun b -> press b value) l
+        |> List.fold_left (fun s v -> aux v s) set'
+  in
+  IntSet.to_list @@ aux 0 IntSet.empty
+
 let btns = List.of_seq @@ Aoc26.Parsers.run_on_argv1 Parsing.p
 
-let () =
-  Printf.printf "solution part1 = %d\n"
-  @@ List.fold_left ( + ) 0 (reachables btns 3)
+let compute s l =
+  Printf.printf "solution %s = %d\n" s @@ List.fold_left ( + ) 0 l
+
+let () = compute "part1" @@ reachables_p1 btns 3
+let () = compute "part2" @@ reachables_p2 btns
