@@ -211,3 +211,17 @@ let grid_fun ~oob f =
         else oob )
   in
   map create_fun (grid (map_next f))
+
+(************************ Additions from AOC 2026 ************************)
+
+(** Expect the exact string passed in parameter *)
+let str s =
+  let h, t = Option.get @@ Seq.uncons (String.to_seq s) in
+  map (fun _ -> s) @@ Seq.fold_left ( +-> ) (char h) (Seq.map char t)
+
+(** Try in order p1 then p2. p1 and p2 should be of the same polymorphic variant
+    type *)
+let ( +|| ) (p1 : 'a parser) (p2 : 'a parser) : 'a parser =
+ fun xs ->
+  let o1, ys = p1 xs in
+  match o1 with None -> p2 xs | Some _ -> (o1, ys)
